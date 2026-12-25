@@ -1,0 +1,18 @@
+FILTER DETECTIVE 2.0.0  |  Windows x64
+
+1. Extract the full ZIP to a folder you can write to.
+2. Start FilterDetective.exe. Keep WebView2Loader.dll beside it.
+3. Select Warm + blur, then Apply and try the fitted detail option.
+4. Use New test to measure your own effect. Read User-guide.txt for details.
+
+This portable build targets 64-bit Windows 10/11 on Intel and AMD, using the
+Microsoft Edge WebView2 Runtime. No Python installation is required to run it.
+If the runtime is missing, Microsoft provides it here
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+The EXE is not signed with a publisher certificate. If Windows blocks it, use
+FilterDetective.html in a current browser. You can also review and build the
+source locally. Keep your normal system protections enabled.
+
+The app works on local files. Save your project before closing. A project JSON
+stores your table and settings. Keep your images and charts separately.

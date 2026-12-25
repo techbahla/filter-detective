@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Filter Detective</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Filter Detective
+        </div>
+        <div class="actions">
+          <button id="open">Open file</button><button id="saveProject">Save project</button
+          ><button class="ink" id="new">+ New test</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="nav">
+        <nav aria-label="Workspace">
+          <button id="detect">Detect</button><button id="apply">Apply</button
+          ><button id="export">Export</button>
+        </nav>
+        <div class="badge"><i></i>Offline · <span id="host">Browser</span></div>
+      </div>
+      <div class="title">
+        <div>
+          <small id="eyebrow">COLOUR LAB</small>
+          <h1 id="heading">Recover a look</h1>
+        </div>
+        <div class="actions">
+          <button id="warm">Warm grade</button><button id="soft">Warm + blur</button
+          ><button id="own">My filter</button>
+        </div>
+      </div>
+      <section id="workflow" hidden>
+        <div class="step">
+          <span class="letter">A</span>
+          <div>
+            <b>Map the colours</b>
+            <p>Apply your effect to A, then load that export.</p>
+          </div>
+          <div class="actions">
+            <button id="getA">Save A</button><button class="ink" id="putA">Load filtered A</button>
+          </div>
+        </div>
+        <div class="step">
+          <span class="letter">B</span>
+          <div>
+            <b>Measure detail</b>
+            <p>Use the same settings on the new chart B.</p>
+          </div>
+          <div class="actions">
+            <button id="getB">Save B</button><button class="ink" id="putB">Load filtered B</button>
+          </div>
+        </div>
+        <p class="hint">
+          Keep both PNGs at 1920 × 1080, 8-bit RGB, opaque and unscaled. Use a fresh B after each A.
+          First try a control run with the effect off.
+        </p>
+      </section>
+      <div id="lab">
+        <section class="stage">
+          <div class="row">
+            <div class="switch" id="chartTabs">
+              <button id="viewA">A · Colour chart</button><button id="viewB">B · Stripes</button>
+            </div>
+            <div class="switch" id="photoTabs" hidden>
+              <button id="before">Before / after</button><button id="match">Reference</button
+              ><button id="heat">Error map</button>
+            </div>
+            <span class="size" id="size"></span>
+          </div>
+          <div class="frame" id="frame">
+            <canvas id="view" width="1920" height="1080" aria-label="Visual comparison"></canvas>
+            <span class="tag" id="left"></span><span class="tag right" id="right"></span>
+          </div>
+          <input
+            id="split"
+            type="range"
+            min="0"
+            max="100"
+            step=".1"
+            value="50"
+            aria-label="Comparison divider"
+          />
+          <p id="caption"></p>
+        </section>
+        <section class="panel" id="findings">
+          <small id="status">ANALYSIS</small>
+          <h2 id="verdict"></h2>
+          <p id="advice"></p>
+          <div class="stats">
+            <div><strong id="color"></strong>Colour error</div>
+            <div><strong id="peak"></strong>Peak stripe error</div>
+          </div>
+          <div id="chartDetails">
+            <div class="row"><b>Stripe error</b><span class="micro">Width in pixels</span></div>
+            <div id="bars"></div>
+          </div>
+          <p id="patch"><i id="swatch"></i> <span id="rgb"></span></p>
+          <div id="candidate" class="callout"></div>
+          <div class="actions bottom">
+            <button class="ink grow" id="try">Apply to photo →</button
+            ><button id="quick">Save .cube</button>
+          </div>
+        </section>
+        <section class="panel" id="adjust" hidden>
+          <small>PREVIEW</small>
+          <h2 id="sourceName"></h2>
+          <p id="sourceNote"></p>
+          <div class="actions">
+            <button class="ink grow" id="photo">Open photo</button
+            ><button id="target">Add reference</button>
+          </div>
+          <div class="controls">
+            <div class="row">
+              <label for="strength"><b>Strength</b></label
+              ><output id="amount">100%</output>
+            </div>
+            <input type="range" min="0" max="100" id="strength" value="100" />
+            <label class="check" id="kernelSwitch"
+              ><input type="checkbox" id="detail" /> <span id="kernelName"></span
+            ></label>
+          </div>
+          <div id="diffInfo" class="callout"></div>
+          <p id="referenceName"></p>
+          <div class="actions bottom">
+            <button class="ink grow" id="png">Save PNG</button><button id="batch">Batch ZIP</button
+            ><button id="more">More →</button>
+          </div>
+        </section>
+      </div>
+      <section id="files" hidden>
+        <p id="summary"></p>
+        <div id="formats">
+          <article>
+            <small>01 / EDITORS</small>
+            <h2>Colour LUT</h2>
+            <p>
+              Red-first RGB table with the current strength. Spatial effects need a separate step in
+              your editor.
+            </p>
+            <button id="outCube" class="ink">Save .cube</button>
+          </article>
+          <article>
+            <small>02 / REOPEN</small>
+            <h2>Project</h2>
+            <p>
+              Restore the table, report and settings with Open file. Your photo, reference and
+              filtered originals stay separate.
+            </p>
+            <button id="outProject">Save project</button>
+          </article>
+          <article>
+            <small>03 / DEVELOPERS</small>
+            <h2>Python filter</h2>
+            <p>
+              Editable Python with the table and selected detail model embedded. Requires NumPy and
+              Pillow. Includes usage instructions.
+            </p>
+            <button id="outPy">Save .py</button>
+          </article>
+          <article>
+            <small>04 / MEASUREMENTS</small>
+            <h2>Analysis report</h2>
+            <p>
+              JSON with held-out colours, stripe scores, model settings and reference errors where
+              available. Open it in a text editor.
+            </p>
+            <button id="outReport">Save report</button>
+          </article>
+          <article>
+            <small>05 / CURRENT FRAME</small>
+            <h2>Processed image</h2>
+            <p>
+              Full-resolution RGB PNG using the current settings. Export uses the entire processed
+              frame whatever the divider position.
+            </p>
+            <button id="outPng">Save PNG</button>
+          </article>
+          <article>
+            <small>06 / MULTIPLE FILES</small>
+            <h2>Batch processing</h2>
+            <p>
+              Choose up to 20 photos. Each gets the same adjustments. Save all results in a single
+              ZIP up to 100 MiB.
+            </p>
+            <button id="outBatch">Choose photos</button>
+          </article>
+        </div>
+      </section>
+      <details>
+        <summary>Quick start and file formats</summary>
+        <p>
+          Switch between the two demos. The colour scores match, but only Warm + blur alters the
+          fine stripes. Move the divider to inspect each half. In Apply, use the supplied stripe
+          sample or choose your own photo and an optional aligned reference.
+        </p>
+        <p>
+          To fit your own table, choose New test, save A and process it through an editor. Load that
+          result. Save the newly generated B and apply the exact same effect to B. Load the second
+          result. The app checks dimensions but cannot identify swapped charts. Save your project
+          before reloading or replacing it.
+        </p>
+        <p>
+          Open file accepts a Filter Detective 2 project JSON or a red-first 3D .cube with 2–65
+          points per side, 0–1 range and domain. Preview uses opaque PNG and JPEG up to 16
+          megapixels. Colour profile handling can vary. Exports use 8-bit channels.
+        </p>
+      </details>
+      <details>
+        <summary>How to interpret a result</summary>
+        <p>
+          Lower error is closer. The first 4,913 patches define a 17³ table. The remaining 271
+          measure mean absolute RGB error on a 0–255 scale. The most difficult colour helps
+          construct chart B. Its stripe test compares each width to broad blocks. Bars use a 0–255
+          scale. Scores above 2 prompt a review. Compare against your ungraded pipeline.
+        </p>
+        <p>
+          A fitted detail filter is a hypothesis about horizontal changes only. It is off by
+          default. Test it against an independent photo. Scaling, noise or colour management can
+          mimic these effects. The LUT cannot capture masks, adaptive tone mapping, motion or exact
+          editor settings.
+        </p>
+      </details>
+      <footer>Filter Detective &nbsp; 2.0.0 <span>No account · Local processing</span></footer>
+    </main>
+    <div role="status" aria-live="polite" id="toast" hidden></div>
+    <div id="confirm" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h2 id="confirmTitle">Replace this experiment?</h2>
+        <p>
+          Save a project first to keep its table and settings. Photos and original charts are never
+          embedded.
+        </p>
+        <div class="actions">
+          <button id="cancel">Go back</button><button class="ink" id="replace">Replace</button>
+        </div>
+      </div>
+    </div>
+    <input hidden type="file" id="picker" />
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

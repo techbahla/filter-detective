@@ -1,0 +1,15 @@
+FILTER DETECTIVE 2.0.0  |  macOS 12 or newer · Intel and Apple silicon
+
+1. Extract the ZIP in Finder. Open Filter Detective.app from the folder.
+2. If desired, drag the app into Applications. It uses the system WebKit.
+3. Select Warm + blur, then Apply and try the fitted detail option.
+4. Use New test to measure your own effect. Read User-guide.txt for details.
+
+This build does not have an Apple Developer ID signature or notarization.
+macOS may prevent it from opening. In that case, open FilterDetective.html
+in a current browser, or review and build the source on a Mac with Xcode
+Command Line Tools. Keep your normal system protections enabled.
+
+The app runs offline. No Python installation is required to use it. Save your
+project before closing. A project JSON stores your table and settings. Keep
+your images and charts separately.

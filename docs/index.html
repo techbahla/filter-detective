@@ -1,0 +1,2069 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Filter Detective</title>
+    <style>
+      :root {
+  --paper: #f6f7f3;
+  --fg: #172b29;
+  --gray: #52655f;
+  --line: #d7ded7;
+  --tone: #106443;
+  --mint: #a6efbe;
+  --shade: #e0f4e7;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--fg);
+  font:
+    15px/1.45 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+}
+header {
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.top,
+main {
+  width: min(1250px, 93%);
+  margin: auto;
+}
+.top,
+.brand,
+.row,
+.actions,
+nav,
+.nav,
+.title,
+.step,
+.switch,
+footer,
+.check,
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.top,
+.row,
+.nav,
+.title,
+footer {
+  justify-content: space-between;
+}
+.top {
+  padding: 17px 0;
+}
+.brand {
+  font-size: 21px;
+  letter-spacing: -1px;
+  font-weight: 750;
+}
+.logo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: 27px;
+  height: 27px;
+  transform: rotate(-10deg);
+  margin-right: 3px;
+}
+.logo i {
+  background: #1bb58b;
+  border-radius: 5px 2px;
+}
+.logo i:nth-child(2) {
+  background: #f2be51;
+}
+.logo i:nth-child(3) {
+  background: #8781dd;
+}
+.logo i:nth-child(4) {
+  background: #f47f65;
+}
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  color: var(--fg);
+  border: 1px solid #cfd9d1;
+  border-radius: 9px;
+  padding: 10px 15px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: background 0.15s;
+}
+button:hover {
+  background: var(--shade);
+  border-color: #739481;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #3e94ed;
+  outline-offset: 2px;
+}
+button.ink {
+  background: var(--fg);
+  color: white;
+  border-color: var(--fg);
+}
+button.ink:hover {
+  background: #265047;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+.nav {
+  border-bottom: 1px solid var(--line);
+}
+nav {
+  gap: 22px;
+}
+nav button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 16px 2px 12px;
+  color: var(--gray);
+  border-bottom: 3px solid transparent;
+}
+nav button[aria-pressed='true'] {
+  border-color: var(--fg);
+  color: var(--fg);
+}
+nav button:hover {
+  background: none;
+}
+.badge {
+  font-size: 13px;
+  color: var(--gray);
+  gap: 5px;
+}
+.badge i {
+  width: 7px;
+  height: 7px;
+  background: #18a576;
+  border-radius: 50%;
+}
+.title {
+  padding: 20px 0 18px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.15;
+  letter-spacing: -0.055em;
+  margin-top: 3px;
+}
+h2 {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+  line-height: 1.17;
+}
+small,
+.size,
+.tag,
+.micro {
+  font:
+    600 11px/1.45 ui-monospace,
+    Consolas,
+    monospace;
+  letter-spacing: 1.1px;
+  color: var(--tone);
+}
+p {
+  color: var(--gray);
+  font-size: 14px;
+}
+.actions button[aria-pressed='true'] {
+  background: var(--shade);
+  color: #075d3c;
+  border-color: #77b48c;
+}
+#lab,
+#workflow,
+#formats {
+  display: grid;
+  gap: 17px;
+  grid-template-columns: minmax(0, 1.72fr) minmax(345px, 1fr);
+  margin-bottom: 20px;
+}
+.stage,
+.panel,
+.step,
+article,
+.modal {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 22px;
+  min-width: 0;
+}
+.stage,
+.panel,
+article,
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+.stage {
+  color: white;
+  background: #142625;
+  border-color: #142625;
+  align-self: stretch;
+}
+.size {
+  color: #bccec8;
+  letter-spacing: 0.3px;
+}
+.stage p {
+  color: #c9d7d2;
+}
+.switch {
+  gap: 5px;
+}
+.switch button {
+  color: #d2e6dd;
+  background: #29403c;
+  border: 0;
+  padding: 9px 13px;
+  font-size: 13px;
+}
+.switch button[aria-pressed='true'] {
+  background: var(--mint);
+  color: #163f31;
+}
+.switch button:hover {
+  background: #44695f;
+}
+.switch button[aria-pressed='true']:hover {
+  background: #93efb4;
+}
+.frame {
+  position: relative;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #0e1a1a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  aspect-ratio: 16/9;
+  width: 100%;
+  margin: auto 0;
+}
+canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tag {
+  background: #132321eb;
+  color: white;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  letter-spacing: 0.65px;
+  font-size: 10px;
+  padding: 6px 10px;
+  border-radius: 22px;
+  text-transform: uppercase;
+}
+.right {
+  right: 12px;
+  left: auto;
+}
+input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--mint);
+  cursor: ew-resize;
+}
+.panel {
+  gap: 13px;
+  overflow-wrap: anywhere;
+}
+.panel h2 {
+  margin-top: -6px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 15px 0;
+  border-block: 1px solid var(--line);
+}
+.stats div,
+.micro {
+  line-height: 1.4;
+  font-family: inherit;
+  letter-spacing: 0;
+  color: var(--gray);
+  font-size: 13px;
+  font-weight: 400;
+}
+strong {
+  display: block;
+  color: var(--fg);
+  font-size: 34px;
+  letter-spacing: -1.5px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+#bars {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: 45px auto 50px;
+  align-items: center;
+  gap: 5px;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.track {
+  height: 7px;
+  background: #edf0eb;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: #de7354;
+}
+.bar span:last-child {
+  text-align: right;
+}
+#swatch {
+  width: 15px;
+  height: 15px;
+  vertical-align: -2px;
+  border-radius: 4px;
+  background: #ddd;
+  display: inline-block;
+  border: 1px solid #0002;
+  margin-right: 3px;
+}
+.bottom {
+  margin-top: auto;
+}
+.grow {
+  flex: 1;
+}
+.callout {
+  background: var(--shade);
+  color: #134535;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+#workflow {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+}
+.step {
+  padding: 15px 18px;
+  gap: 13px;
+}
+.step .actions {
+  margin-left: auto;
+  gap: 6px;
+}
+.step button {
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.letter {
+  color: #12523f;
+  background: var(--shade);
+  font: 700 16px monospace;
+  border-radius: 9px;
+  padding: 10px 13px;
+}
+.hint {
+  grid-column: 1/-1;
+  font-size: 13px;
+}
+.controls {
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+}
+.controls input,
+.check input {
+  accent-color: var(--tone);
+  margin: 15px 0 0;
+}
+.check input {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+}
+.check {
+  margin-top: 14px;
+  font-size: 14px;
+  cursor: pointer;
+  flex-wrap: nowrap;
+}
+#amount {
+  font-variant-numeric: tabular-nums;
+}
+#formats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+article button {
+  margin-top: auto;
+  align-self: start;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+}
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+details p {
+  max-width: 860px;
+  margin: 10px 0;
+}
+footer {
+  font-size: 13px;
+  color: var(--gray);
+  padding: 9px 0 24px;
+}
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--fg);
+  color: white;
+  box-shadow: 0 5px 20px #0002;
+  border: 1px solid #ffffff55;
+  padding: 12px 20px;
+  border-radius: 12px;
+  z-index: 3;
+  max-width: 94%;
+  width: max-content;
+  overflow-wrap: anywhere;
+}
+#toast.error {
+  background: #962d12;
+}
+#confirm {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #0b2222a0;
+  z-index: 4;
+}
+.modal {
+  max-width: min(430px, 94%);
+}
+.modal .actions {
+  justify-content: end;
+}
+@media (max-width: 920px) {
+  #lab,
+  #workflow {
+    grid-template-columns: 1fr;
+  }
+  .title {
+    gap: 16px;
+  }
+  #formats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stage {
+    gap: 12px;
+  }
+  .frame {
+    max-height: 60vh;
+  }
+  .step .actions {
+    margin: 0;
+  }
+}
+@media (max-width: 620px) {
+  .top {
+    padding: 12px 0;
+  }
+  .brand {
+    width: 100%;
+    font-size: 19px;
+  }
+  .actions {
+    gap: 6px;
+  }
+  button {
+    font-size: 13px;
+    padding: 9px 11px;
+  }
+  .nav nav {
+    gap: 14px;
+  }
+  .badge {
+    font-size: 11px;
+  }
+  .stage,
+  .panel,
+  article {
+    padding: 15px;
+  }
+  #formats {
+    grid-template-columns: 1fr;
+  }
+  .title {
+    padding: 15px 0;
+  }
+  .title .actions {
+    gap: 5px;
+  }
+  .switch button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .frame .tag {
+    font-size: 9px;
+    top: 7px;
+    left: 7px;
+  }
+  .frame .right {
+    left: auto;
+    right: 7px;
+  }
+  .size {
+    display: none;
+  }
+  #lab {
+    gap: 12px;
+  }
+  .step {
+    gap: 9px;
+  }
+  .step .letter {
+    display: none;
+  }
+  .step .actions {
+    width: 100%;
+  }
+  #toast {
+    bottom: 8px;
+  }
+}
+
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Filter Detective
+        </div>
+        <div class="actions">
+          <button id="open">Open file</button><button id="saveProject">Save project</button
+          ><button class="ink" id="new">+ New test</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="nav">
+        <nav aria-label="Workspace">
+          <button id="detect">Detect</button><button id="apply">Apply</button
+          ><button id="export">Export</button>
+        </nav>
+        <div class="badge"><i></i>Offline · <span id="host">Browser</span></div>
+      </div>
+      <div class="title">
+        <div>
+          <small id="eyebrow">COLOUR LAB</small>
+          <h1 id="heading">Recover a look</h1>
+        </div>
+        <div class="actions">
+          <button id="warm">Warm grade</button><button id="soft">Warm + blur</button
+          ><button id="own">My filter</button>
+        </div>
+      </div>
+      <section id="workflow" hidden>
+        <div class="step">
+          <span class="letter">A</span>
+          <div>
+            <b>Map the colours</b>
+            <p>Apply your effect to A, then load that export.</p>
+          </div>
+          <div class="actions">
+            <button id="getA">Save A</button><button class="ink" id="putA">Load filtered A</button>
+          </div>
+        </div>
+        <div class="step">
+          <span class="letter">B</span>
+          <div>
+            <b>Measure detail</b>
+            <p>Use the same settings on the new chart B.</p>
+          </div>
+          <div class="actions">
+            <button id="getB">Save B</button><button class="ink" id="putB">Load filtered B</button>
+          </div>
+        </div>
+        <p class="hint">
+          Keep both PNGs at 1920 × 1080, 8-bit RGB, opaque and unscaled. Use a fresh B after each A.
+          First try a control run with the effect off.
+        </p>
+      </section>
+      <div id="lab">
+        <section class="stage">
+          <div class="row">
+            <div class="switch" id="chartTabs">
+              <button id="viewA">A · Colour chart</button><button id="viewB">B · Stripes</button>
+            </div>
+            <div class="switch" id="photoTabs" hidden>
+              <button id="before">Before / after</button><button id="match">Reference</button
+              ><button id="heat">Error map</button>
+            </div>
+            <span class="size" id="size"></span>
+          </div>
+          <div class="frame" id="frame">
+            <canvas id="view" width="1920" height="1080" aria-label="Visual comparison"></canvas>
+            <span class="tag" id="left"></span><span class="tag right" id="right"></span>
+          </div>
+          <input
+            id="split"
+            type="range"
+            min="0"
+            max="100"
+            step=".1"
+            value="50"
+            aria-label="Comparison divider"
+          />
+          <p id="caption"></p>
+        </section>
+        <section class="panel" id="findings">
+          <small id="status">ANALYSIS</small>
+          <h2 id="verdict"></h2>
+          <p id="advice"></p>
+          <div class="stats">
+            <div><strong id="color"></strong>Colour error</div>
+            <div><strong id="peak"></strong>Peak stripe error</div>
+          </div>
+          <div id="chartDetails">
+            <div class="row"><b>Stripe error</b><span class="micro">Width in pixels</span></div>
+            <div id="bars"></div>
+          </div>
+          <p id="patch"><i id="swatch"></i> <span id="rgb"></span></p>
+          <div id="candidate" class="callout"></div>
+          <div class="actions bottom">
+            <button class="ink grow" id="try">Apply to photo →</button
+            ><button id="quick">Save .cube</button>
+          </div>
+        </section>
+        <section class="panel" id="adjust" hidden>
+          <small>PREVIEW</small>
+          <h2 id="sourceName"></h2>
+          <p id="sourceNote"></p>
+          <div class="actions">
+            <button class="ink grow" id="photo">Open photo</button
+            ><button id="target">Add reference</button>
+          </div>
+          <div class="controls">
+            <div class="row">
+              <label for="strength"><b>Strength</b></label
+              ><output id="amount">100%</output>
+            </div>
+            <input type="range" min="0" max="100" id="strength" value="100" />
+            <label class="check" id="kernelSwitch"
+              ><input type="checkbox" id="detail" /> <span id="kernelName"></span
+            ></label>
+          </div>
+          <div id="diffInfo" class="callout"></div>
+          <p id="referenceName"></p>
+          <div class="actions bottom">
+            <button class="ink grow" id="png">Save PNG</button><button id="batch">Batch ZIP</button
+            ><button id="more">More →</button>
+          </div>
+        </section>
+      </div>
+      <section id="files" hidden>
+        <p id="summary"></p>
+        <div id="formats">
+          <article>
+            <small>01 / EDITORS</small>
+            <h2>Colour LUT</h2>
+            <p>
+              Red-first RGB table with the current strength. Spatial effects need a separate step in
+              your editor.
+            </p>
+            <button id="outCube" class="ink">Save .cube</button>
+          </article>
+          <article>
+            <small>02 / REOPEN</small>
+            <h2>Project</h2>
+            <p>
+              Restore the table, report and settings with Open file. Your photo, reference and
+              filtered originals stay separate.
+            </p>
+            <button id="outProject">Save project</button>
+          </article>
+          <article>
+            <small>03 / DEVELOPERS</small>
+            <h2>Python filter</h2>
+            <p>
+              Editable Python with the table and selected detail model embedded. Requires NumPy and
+              Pillow. Includes usage instructions.
+            </p>
+            <button id="outPy">Save .py</button>
+          </article>
+          <article>
+            <small>04 / MEASUREMENTS</small>
+            <h2>Analysis report</h2>
+            <p>
+              JSON with held-out colours, stripe scores, model settings and reference errors where
+              available. Open it in a text editor.
+            </p>
+            <button id="outReport">Save report</button>
+          </article>
+          <article>
+            <small>05 / CURRENT FRAME</small>
+            <h2>Processed image</h2>
+            <p>
+              Full-resolution RGB PNG using the current settings. Export uses the entire processed
+              frame whatever the divider position.
+            </p>
+            <button id="outPng">Save PNG</button>
+          </article>
+          <article>
+            <small>06 / MULTIPLE FILES</small>
+            <h2>Batch processing</h2>
+            <p>
+              Choose up to 20 photos. Each gets the same adjustments. Save all results in a single
+              ZIP up to 100 MiB.
+            </p>
+            <button id="outBatch">Choose photos</button>
+          </article>
+        </div>
+      </section>
+      <details>
+        <summary>Quick start and file formats</summary>
+        <p>
+          Switch between the two demos. The colour scores match, but only Warm + blur alters the
+          fine stripes. Move the divider to inspect each half. In Apply, use the supplied stripe
+          sample or choose your own photo and an optional aligned reference.
+        </p>
+        <p>
+          To fit your own table, choose New test, save A and process it through an editor. Load that
+          result. Save the newly generated B and apply the exact same effect to B. Load the second
+          result. The app checks dimensions but cannot identify swapped charts. Save your project
+          before reloading or replacing it.
+        </p>
+        <p>
+          Open file accepts a Filter Detective 2 project JSON or a red-first 3D .cube with 2–65
+          points per side, 0–1 range and domain. Preview uses opaque PNG and JPEG up to 16
+          megapixels. Colour profile handling can vary. Exports use 8-bit channels.
+        </p>
+      </details>
+      <details>
+        <summary>How to interpret a result</summary>
+        <p>
+          Lower error is closer. The first 4,913 patches define a 17³ table. The remaining 271
+          measure mean absolute RGB error on a 0–255 scale. The most difficult colour helps
+          construct chart B. Its stripe test compares each width to broad blocks. Bars use a 0–255
+          scale. Scores above 2 prompt a review. Compare against your ungraded pipeline.
+        </p>
+        <p>
+          A fitted detail filter is a hypothesis about horizontal changes only. It is off by
+          default. Test it against an independent photo. Scaling, noise or colour management can
+          mimic these effects. The LUT cannot capture masks, adaptive tone mapping, motion or exact
+          editor settings.
+        </p>
+      </details>
+      <footer>Filter Detective &nbsp; 2.0.0 <span>No account · Local processing</span></footer>
+    </main>
+    <div role="status" aria-live="polite" id="toast" hidden></div>
+    <div id="confirm" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <h2 id="confirmTitle">Replace this experiment?</h2>
+        <p>
+          Save a project first to keep its table and settings. Photos and original charts are never
+          embedded.
+        </p>
+        <div class="actions">
+          <button id="cancel">Go back</button><button class="ink" id="replace">Replace</button>
+        </div>
+      </div>
+    </div>
+    <input hidden type="file" id="picker" />
+    <script>
+      'use strict';
+// 17-point calibration, followed by an adaptive horizontal detail check.
+const $ = (id) => document.getElementById(id);
+const W = 1920,
+  H = 1080,
+  N = 17,
+  K = N ** 3,
+  widths = [160, 32, 16, 8, 4, 2];
+const clip = (x) => Math.max(0, Math.min(255, Math.round(x)));
+const round4 = (x) => Math.round(x * 10000) / 10000;
+const colors = Array.from({ length: 5184 }, (_, i) => {
+  if (i < K)
+    return [i % 17, Math.floor(i / 17) % 17, Math.floor(i / 289)].map((v) =>
+      Math.round((v * 255) / 16),
+    );
+  i -= K;
+  return [
+    (73 * i + 5) % 256,
+    (3 * i * i + 47 * i + 29) % 256,
+    (53 * i + 91 + 113 * Math.floor(i / 256)) % 256,
+  ];
+});
+function chart() {
+  const img = new ImageData(W, H),
+    d = img.data;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const c = colors[Math.floor(y / 20) * 96 + Math.floor(x / 20)],
+        k = 4 * (y * W + x);
+      d[k] = c[0];
+      d[k + 1] = c[1];
+      d[k + 2] = c[2];
+      d[k + 3] = 255;
+    }
+  return img;
+}
+function predict(table, c) {
+  const pos = c.map((v) => (v * 16) / 255),
+    lo = pos.map((v) => Math.min(15, Math.floor(v)));
+  const f = pos.map((v, i) => v - lo[i]),
+    sum = [0, 0, 0];
+  for (let k = 0; k < 8; k++) {
+    let weight = 1,
+      index = 0;
+    for (let i = 0; i < 3; i++) {
+      const bit = (k >> i) & 1;
+      weight *= bit ? f[i] : 1 - f[i];
+      index += (lo[i] + bit) * 17 ** i;
+    }
+    for (let j = 0; j < 3; j++) sum[j] += weight * table[index][j];
+  }
+  return sum;
+}
+function mean(data, x, y, n) {
+  const c = [0, 0, 0];
+  for (let i = y; i < y + n; i++)
+    for (let j = x; j < x + n; j++)
+      for (let ch = 0; ch < 3; ch++) c[ch] += data[(i * W + j) * 4 + ch];
+  return c.map((v) => v / (n * n));
+}
+function learn(img) {
+  const cells = colors.map((_, i) =>
+    mean(img.data, (i % 96) * 20 + 8, Math.floor(i / 96) * 20 + 8, 4),
+  );
+  const table = cells.slice(0, K);
+  const errs = cells
+    .slice(K)
+    .map(
+      (obs, i) =>
+        predict(table, colors[K + i]).reduce((s, v, j) => s + Math.abs(v - obs[j]), 0) / 3,
+    );
+  const rounded = errs.map((v) => Math.round(v * 1e6));
+  const index = rounded.indexOf(Math.max(...rounded));
+  return {
+    table,
+    report: {
+      held_out: errs.length,
+      color_mae: round4(errs.reduce((a, b) => a + b, 0) / errs.length),
+      worst_rgb: colors[K + index],
+      worst_mae: round4(errs[index]),
+    },
+  };
+}
+function probe(rgb, table) {
+  const pairs = [
+    [rgb, rgb.map((v) => (v < 128 ? 255 : 0))],
+    [
+      [64, 64, 64],
+      [192, 192, 192],
+    ],
+    [
+      [210, 100, 45],
+      [45, 145, 210],
+    ],
+    [rgb.map((v) => clip(v - 32)), rgb.map((v) => clip(v + 32))],
+  ];
+  const palette = table ? pairs.map((row) => row.map((c) => predict(table, c).map(clip))) : pairs;
+  const img = new ImageData(W, H),
+    d = img.data;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const w = widths[Math.floor(x / 320)],
+        c = palette[Math.floor(y / 270)][Math.floor((x % 320) / w) % 2];
+      const k = (y * W + x) * 4;
+      d[k] = c[0];
+      d[k + 1] = c[1];
+      d[k + 2] = c[2];
+      d[k + 3] = 255;
+    }
+  return img;
+}
+function context(img) {
+  const d = img.data,
+    scores = {};
+  for (let j = 1; j < 6; j++) {
+    let total = 0;
+    for (let row = 0; row < 4; row++) {
+      const base = [70, 230].map((x) => mean(d, x, row * 270 + 125, 20));
+      for (let y = 64; y < 206; y++)
+        for (let x = 32; x < 288; x++) {
+          const k = ((row * 270 + y) * W + j * 320 + x) * 4,
+            c = base[Math.floor(x / widths[j]) % 2];
+          total += Math.abs(d[k] - c[0]) + Math.abs(d[k + 1] - c[1]) + Math.abs(d[k + 2] - c[2]);
+        }
+    }
+    scores[widths[j]] = round4(total / (4 * 142 * 256 * 3));
+  }
+  return { stripe_mae: scores, context_peak: Math.max(...Object.values(scores)) };
+}
+function example(img, blur) {
+  const out = new ImageData(W, H),
+    d = img.data,
+    a = out.data;
+  for (let i = 0; i < d.length; i += 4) {
+    a[i] = clip(0.92 * d[i] + 0.04 * d[i + 1] + 9);
+    a[i + 1] = clip(0.94 * d[i + 1] + 0.02 * d[i] + 4);
+    a[i + 2] = clip(0.84 * d[i + 2] + 0.06 * d[i + 1] + 3);
+    a[i + 3] = 255;
+  }
+  if (!blur) return out;
+  const b = new ImageData(W, H);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      for (let c = 0; c < 3; c++) {
+        let v = 0;
+        for (let j = -2; j <= 2; j++) v += a[(y * W + Math.max(0, Math.min(W - 1, x + j))) * 4 + c];
+        b.data[i + c] = clip(v / 5);
+      }
+      b.data[i + 3] = 255;
+    }
+  return b;
+}
+
+// Compare a small family of possible horizontal filters against real stripes.
+// Controls come from the wide swatches in each row, independent of the LUT.
+function kernel(kind, r) {
+  if (kind === 'none') return [1];
+  if (kind === 'sharpen') return [-r / 2, 1 + r, -r / 2];
+  if (kind === 'box') return Array(2 * r + 1).fill(1 / (2 * r + 1));
+  const n = Math.ceil(3 * r);
+  const g = Array.from({ length: 2 * n + 1 }, (_, x) => Math.exp(-((x - n) ** 2) / (2 * r * r)));
+  const sum = g.reduce((a, b) => a + b, 0);
+  return g.map((v) => v / sum);
+}
+function fitDetail(img) {
+  const d = img.data,
+    samples = [];
+  for (let row = 0; row < 4; row++) {
+    const base = [70, 230].map((x) => mean(d, x, row * 270 + 125, 20));
+    for (let j = 1; j < 6; j++)
+      for (let x = 32; x < 32 + 2 * widths[j]; x++) {
+        const obs = [0, 0, 0];
+        for (let y = 88; y < 182; y += 4) {
+          const k = 4 * ((row * 270 + y) * W + 320 * j + x);
+          for (let ch = 0; ch < 3; ch++) obs[ch] += d[k + ch] / 24;
+        }
+        samples.push({ base, x, w: widths[j], obs });
+      }
+  }
+  function error(weights) {
+    const mid = weights.length >> 1;
+    let total = 0;
+    for (const { base, x, w, obs } of samples) {
+      let mix = 0;
+      for (let i = 0; i < weights.length; i++)
+        if (Math.floor((x + i - mid) / w) % 2) mix += weights[i];
+      for (let c = 0; c < 3; c++) {
+        const pred = clip(base[0][c] * (1 - mix) + base[1][c] * mix);
+        total += Math.abs(pred - obs[c]) / (w * 2);
+      }
+    }
+    return round4(total / (4 * 5 * 3));
+  }
+  const baseline = error([1]);
+  let best = { kind: 'none', amount: 0, baseline, mae: baseline };
+  for (const [kind, options] of Object.entries(KINDS)) {
+    for (const amount of options) {
+      const mae = error(kernel(kind, amount));
+      if (mae < best.mae) best = { kind, amount, mae, baseline };
+    }
+  }
+  if (baseline < 1 || best.mae > baseline * 0.65)
+    return { kind: 'none', amount: 0, baseline, mae: baseline };
+  return best;
+}
+const KINDS = {
+  none: [0],
+  box: [1, 2, 3, 4, 5, 6, 7, 8],
+  gaussian: [0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6],
+  sharpen: [0.25, 0.5, 0.75, 1, 1.5, 2],
+};
+function detailLabel(spec) {
+  if (!spec || spec.kind === 'none') return 'Colour only';
+  if (spec.kind === 'box') return spec.amount * 2 + 1 + ' px horizontal box blur';
+  if (spec.kind === 'gaussian') return 'Horizontal Gaussian blur · σ ' + spec.amount;
+  return 'Horizontal sharpen · ' + spec.amount;
+}
+function sizeOf(table) {
+  return Math.round(Math.cbrt(table.length));
+}
+function packed(table) {
+  const data = new Float32Array(table.length * 3);
+  table.forEach((rgb, i) => data.set(rgb, i * 3));
+  return data;
+}
+// Linearly interpolate the selected table. The signed edge kernel, when used,
+// operates after the colour operation. Mixing is against the original input.
+function renderLook(src, table, detail) {
+  const n = sizeOf(table),
+    t = packed(table),
+    stride = n * n * 3;
+  const lo = new Int32Array(256),
+    frac = new Float64Array(256);
+  for (let i = 0; i < 256; i++) {
+    const f = (i * (n - 1)) / 255;
+    lo[i] = Math.min(n - 2, Math.floor(f));
+    frac[i] = f - lo[i];
+  }
+  const d = src.data,
+    w = src.width,
+    h = src.height,
+    out = new ImageData(w, h),
+    p = out.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i],
+      g = d[i + 1],
+      b = d[i + 2],
+      rf = frac[r],
+      gf = frac[g],
+      bf = frac[b];
+    const k = lo[b] * stride + lo[g] * 3 * n + lo[r] * 3;
+    for (let ch = 0; ch < 3; ch++) {
+      const a = k + ch,
+        c = a + 3 * n,
+        e = a + stride,
+        f = c + stride;
+      const low =
+        (1 - gf) * (t[a] * (1 - rf) + t[a + 3] * rf) + gf * (t[c] * (1 - rf) + t[c + 3] * rf);
+      const high =
+        (1 - gf) * (t[e] * (1 - rf) + t[e + 3] * rf) + gf * (t[f] * (1 - rf) + t[f + 3] * rf);
+      p[i + ch] = clip(low * (1 - bf) + high * bf);
+    }
+    p[i + 3] = d[i + 3];
+  }
+  if (detail && detail.kind !== 'none') {
+    const k = kernel(detail.kind, detail.amount),
+      mid = k.length >> 1;
+    const line = new Uint8ClampedArray(w * 4);
+    for (let y = 0; y < h; y++) {
+      line.set(p.subarray(y * w * 4, (y + 1) * w * 4));
+      for (let x = 0; x < w; x++)
+        for (let ch = 0; ch < 3; ch++) {
+          let sum = 0;
+          for (let j = 0; j < k.length; j++)
+            sum += k[j] * line[4 * Math.min(w - 1, Math.max(0, x + j - mid)) + ch];
+          p[(y * w + x) * 4 + ch] = clip(sum);
+        }
+    }
+  }
+  return out;
+}
+function mixImages(src, full, percent) {
+  if (percent === 100) return full;
+  if (percent === 0) return src;
+  const result = new ImageData(src.width, src.height),
+    f = percent / 100;
+  for (let i = 0; i < src.data.length; i++)
+    result.data[i] = clip(src.data[i] * (1 - f) + full.data[i] * f);
+  return result;
+}
+function comparePixels(ref, processed, heat = false) {
+  if (ref.width !== processed.width || ref.height !== processed.height)
+    throw Error('Reference dimensions must match the source.');
+  let total = 0,
+    peak = 0;
+  const image = heat ? new ImageData(ref.width, ref.height) : null;
+  for (let i = 0; i < ref.data.length; i += 4) {
+    let v = 0;
+    for (let k = i; k < i + 3; k++) v += Math.abs(ref.data[k] - processed.data[k]);
+    total += v;
+    peak = Math.max(peak, v);
+    if (heat) {
+      const x = Math.min(1, v / 96);
+      image.data[i] = 15 + 240 * x;
+      image.data[i + 1] = 26 + 155 * x * x;
+      image.data[i + 2] = 40 + 20 * x;
+      image.data[i + 3] = 255;
+    }
+  }
+  return { mae: round4(total / (ref.width * ref.height * 3)), peak: round4(peak / 3), image };
+}
+function cubeText(table, strength = 100) {
+  const n = sizeOf(table),
+    mix = strength / 100;
+  const lines = table.map((row, i) =>
+    row
+      .map((v, c) => {
+        const orig = (Math.floor(i / n ** c) % n) / (n - 1);
+        return ((v / 255) * mix + orig * (1 - mix)).toFixed(9);
+      })
+      .join(' '),
+  );
+  return 'LUT_3D_SIZE ' + n + '\n' + lines.join('\n') + '\n';
+}
+function parseCube(text) {
+  let n = 0;
+  const table = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const s = raw.split('#')[0].trim();
+    if (!s || s.startsWith('TITLE ')) continue;
+    const fields = s.split(/\s+/);
+    if (fields[0] === 'LUT_3D_SIZE' && !n && fields.length === 2) {
+      n = Number(fields[1]);
+      if (!Number.isInteger(n) || n < 2 || n > 65) throw Error('Choose a grid size from 2 to 65.');
+      continue;
+    }
+    if (
+      (fields[0] === 'DOMAIN_MIN' || fields[0] === 'DOMAIN_MAX') &&
+      fields.length === 4 &&
+      fields.slice(1).every((v) => Number(v) === (fields[0] === 'DOMAIN_MIN' ? 0 : 1))
+    )
+      continue;
+    if (
+      fields[0] === 'LUT_3D_INPUT_RANGE' &&
+      fields.length === 3 &&
+      +fields[1] === 0 &&
+      +fields[2] === 1
+    )
+      continue;
+    const rgb = fields.map(Number);
+    if (
+      !n ||
+      table.length >= n ** 3 ||
+      rgb.length !== 3 ||
+      rgb.some((v) => !Number.isFinite(v) || v < 0 || v > 1)
+    )
+      throw Error(
+        'Use an RGB 3D .cube with values and domain in 0–1. 1D and HDR tables are unsupported.',
+      );
+    table.push(rgb.map((v) => v * 255));
+  }
+  if (!n || table.length !== n ** 3) throw Error('The table has an unexpected number of colours.');
+  return table;
+}
+function validateProject(obj) {
+  const valid = (x) => Number.isFinite(x) && x >= 0 && x <= 255;
+  if (
+    obj?.format !== 'filter-detective/2' ||
+    typeof obj.cube !== 'string' ||
+    !Number.isInteger(obj.strength) ||
+    obj.strength < 0 ||
+    obj.strength > 100 ||
+    typeof obj.useDetail !== 'boolean'
+  )
+    throw Error('Choose a Filter Detective 2 project JSON.');
+  const table = parseCube(obj.cube),
+    r = obj.report;
+  const rgb = r?.worst_rgb;
+  if (
+    r !== null &&
+    (!valid(r?.color_mae) ||
+      !valid(r?.worst_mae) ||
+      !Array.isArray(rgb) ||
+      rgb.length !== 3 ||
+      !rgb.every((v) => Number.isInteger(v) && valid(v)) ||
+      sizeOf(table) !== 17)
+  )
+    throw Error('Invalid colour report.');
+  const d = r?.detail;
+  if (
+    r &&
+    ('context_peak' in r || 'detail' in r) &&
+    (!valid(r.context_peak) ||
+      !widths.slice(1).every((w) => valid(r.stripe_mae?.[w])) ||
+      !d ||
+      !Object.prototype.hasOwnProperty.call(KINDS, d.kind) ||
+      !KINDS[d.kind].includes(d.amount) ||
+      !valid(d.mae) ||
+      !valid(d.baseline))
+  )
+    throw Error('Invalid stripe report.');
+  return {
+    table,
+    report: r,
+    strength: obj.strength,
+    useDetail: Boolean(d && d.kind !== 'none' && obj.useDetail),
+  };
+}
+
+// Shared local file I/O for a browser, WebView2 and WKWebView.
+const macBridge = window.webkit?.messageHandlers?.exportFile;
+const winBridge = window.chrome?.webview;
+let pending = false,
+  pendingName = '',
+  saveTimer;
+const pause = () => new Promise((r) => setTimeout(r, 18));
+function readData(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(Error('Could not prepare the file.'));
+    reader.readAsDataURL(blob);
+  });
+}
+window.saveDone = (status) => {
+  clearTimeout(saveTimer);
+  if (status === 'saved' && pendingName === 'look.fd.json') dirty = false;
+  pending = false;
+  pendingName = '';
+  toast(
+    status === 'saved'
+      ? 'File saved.'
+      : status === 'cancelled'
+        ? 'Save cancelled.'
+        : 'Could not save this file.',
+    status === 'failed',
+  );
+};
+async function save(blob, name) {
+  if (pending) throw Error('Finish the open Save dialog first.');
+  if (!blob || !blob.size || blob.size > 180 * 1024 * 1024)
+    throw Error('File too large or empty. Choose fewer photos.');
+  if (macBridge || winBridge) {
+    pending = true;
+    pendingName = name;
+    saveTimer = setTimeout(() => {
+      if (pending) window.saveDone('failed');
+    }, 180000);
+    try {
+      const msg = name + '|' + (await readData(blob));
+      (macBridge || winBridge).postMessage(msg);
+    } catch (e) {
+      clearTimeout(saveTimer);
+      pending = false;
+      pendingName = '';
+      throw e;
+    }
+  } else {
+    const link = document.createElement('a'),
+      url = URL.createObjectURL(blob);
+    link.href = url;
+    link.download = name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast('Download requested · ' + name);
+  }
+}
+const asText = (s, type = 'text/plain') => new Blob([s], { type });
+const asJSON = (o) => asText(JSON.stringify(o, null, 2), 'application/json');
+function toPNG(img) {
+  return new Promise((resolve, reject) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    canvas.getContext('2d').putImageData(img, 0, 0);
+    canvas.toBlob((blob) => {
+      canvas.width = canvas.height = 1;
+      blob ? resolve(blob) : reject(Error('Could not encode PNG.'));
+    }, 'image/png');
+  });
+}
+async function readImage(file, calibration = false) {
+  if (file.size > 64 * 1024 * 1024) throw Error('Choose a file smaller than 64 MiB.');
+  const h = new Uint8Array(await file.slice(0, 33).arrayBuffer());
+  const v = new DataView(h.buffer),
+    png = h.length >= 33 && v.getUint32(0) === 0x89504e47;
+  if (!png && (calibration || h[0] !== 255 || h[1] !== 216))
+    throw Error(calibration ? 'Choose an 8-bit RGB PNG chart.' : 'Choose a PNG or JPEG photo.');
+  if (png && (h[24] !== 8 || ![2, 6].includes(h[25])) && calibration)
+    throw Error('Choose an 8-bit RGB or opaque RGBA PNG.');
+  if (png && calibration && (v.getUint32(16) !== W || v.getUint32(20) !== H))
+    throw Error('Charts must be 1920 × 1080. No scaling, rotation or cropping.');
+  const valid = (w, h) => w > 0 && h > 0 && w * h <= 16000000 && w <= 16384 && h <= 16384;
+  if (png && !valid(v.getUint32(16), v.getUint32(20)))
+    throw Error('Use a photo up to 16 megapixels, max 16,384 px per side.');
+  let bitmap, link;
+  try {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        bitmap = calibration
+          ? await createImageBitmap(file, { colorSpaceConversion: 'none' })
+          : await createImageBitmap(file);
+      } catch {}
+    }
+    if (!bitmap) {
+      link = URL.createObjectURL(file);
+      bitmap = new Image();
+      bitmap.src = link;
+      await bitmap.decode();
+    }
+    const w = bitmap.width,
+      h = bitmap.height;
+    if (!valid(w, h)) throw Error('Use a photo up to 16 megapixels, max 16,384 px per side.');
+    if (calibration && (w !== W || h !== H)) throw Error('Use an unrotated chart at 1920 × 1080.');
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0);
+    const img = ctx.getImageData(0, 0, w, h);
+    canvas.width = canvas.height = 1;
+    for (let i = 3; i < img.data.length; i += 4)
+      if (img.data[i] !== 255) throw Error('Flatten transparency before loading.');
+    return img;
+  } finally {
+    bitmap?.close?.();
+    if (link) URL.revokeObjectURL(link);
+  }
+}
+
+// Store already-compressed PNGs in a standard, single-disk ZIP archive.
+const crcLookup = Array.from({ length: 256 }, (_, i) => {
+  let v = i;
+  for (let k = 0; k < 8; k++) v = v & 1 ? (v >>> 1) ^ 0xedb88320 : v >>> 1;
+  return v >>> 0;
+});
+function crc32(data) {
+  let v = 0xffffffff;
+  for (let i = 0; i < data.length; i++) v = (v >>> 8) ^ crcLookup[(v ^ data[i]) & 255];
+  return (v ^ 0xffffffff) >>> 0;
+}
+function zipFiles(entries) {
+  const chunks = [],
+    central = [],
+    enc = new TextEncoder();
+  let offset = 0,
+    endSize = 0;
+  const u16 = (v) => [v & 255, (v >>> 8) & 255],
+    u32 = (v) => [...u16(v), ...u16(v >>> 16)];
+  for (const { name, data } of entries) {
+    const n = enc.encode(name),
+      bytes = data.length;
+    const meta = [
+      ...u16(20),
+      ...u16(0x800),
+      0,
+      0,
+      0,
+      0,
+      33,
+      0,
+      ...u32(crc32(data)),
+      ...u32(bytes),
+      ...u32(bytes),
+      ...u16(n.length),
+      0,
+      0,
+    ];
+    const start = new Uint8Array([80, 75, 3, 4, ...meta, ...n]);
+    const end = new Uint8Array([
+      80,
+      75,
+      1,
+      2,
+      20,
+      0,
+      ...meta,
+      ...Array(10).fill(0),
+      ...u32(offset),
+      ...n,
+    ]);
+    chunks.push(start, data);
+    central.push(end);
+    offset += start.length + bytes;
+    endSize += end.length;
+  }
+  const size = u16(entries.length);
+  const trailer = new Uint8Array([
+    80,
+    75,
+    5,
+    6,
+    0,
+    0,
+    0,
+    0,
+    ...size,
+    ...size,
+    ...u32(endSize),
+    ...u32(offset),
+    0,
+    0,
+  ]);
+  return new Blob([...chunks, ...central, trailer], { type: 'application/zip' });
+}
+async function pythonFilter(table, detail, strength) {
+  const data = await readData(new Blob([packed(table).buffer]));
+  const weights = detail ? kernel(detail.kind, detail.amount) : [1];
+  return `"""Filter Detective 2 · exported RGB filter.
+Install: python -m pip install numpy Pillow
+Run: python filter.py input.png output.png
+Use opaque SDR images. The LUT uses trilinear interpolation.
+"""
+import argparse
+import base64
+from pathlib import Path
+import numpy as np
+from PIL import Image, ImageOps
+
+STRENGTH = ${strength} / 100
+KERNEL = ${JSON.stringify(weights)}
+SIZE = ${sizeOf(table)}
+DATA = (
+${data
+  .match(/.{1,96}/g)
+  .map((s) => '    "' + s + '"')
+  .join('\n')}
+)
+TABLE = np.frombuffer(base64.b64decode(DATA), '<f4').astype(float).reshape(SIZE,SIZE,SIZE,3)
+
+def clip(a):
+    return np.clip(np.floor(a + 0.5), 0, 255).astype(np.uint8)
+
+def transform(strip):
+    pos = strip.astype(float) * ((SIZE - 1) / 255)
+    low = np.minimum(pos.astype(int), SIZE - 2)
+    frac = pos - low
+    out = np.zeros_like(pos)
+    for corner in np.ndindex(2, 2, 2):
+        weight = np.prod(np.where(corner, frac, 1 - frac), axis=-1)
+        r, g, b = np.moveaxis(low + corner, -1, 0)
+        out += weight[..., None] * TABLE[b, g, r]
+    color = clip(out)
+    if len(KERNEL) > 1:
+        radius = len(KERNEL) // 2
+        pad = np.pad(color, ((0, 0), (radius, radius), (0, 0)), mode='edge')
+        color = clip(sum(w * pad[:, j:j+strip.shape[1]].astype(float) for j, w in enumerate(KERNEL)))
+    return clip((1-STRENGTH)*strip + STRENGTH*color)
+
+def apply(image):
+    source = np.asarray(image.convert('RGB'))
+    out = np.empty_like(source)
+    for y in range(0, len(source), 32):
+        out[y:y+32] = transform(source[y:y+32])
+    return Image.fromarray(out)
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source', type=Path)
+    parser.add_argument('output', type=Path)
+    args = parser.parse_args()
+    if args.output.exists() or args.output.suffix.lower() != '.png':
+        parser.error('Choose a new PNG output path.')
+    with Image.open(args.source) as image:
+        apply(ImageOps.exif_transpose(image)).save(args.output)
+`;
+}
+
+const a = chart(),
+  ctx = $('view').getContext('2d');
+let state,
+  tab = 'detect',
+  view = 'A',
+  pair = 'before',
+  dirty = false,
+  busy = false,
+  toastTimer,
+  confirmAction;
+function toast(text, error = false, stay = false) {
+  clearTimeout(toastTimer);
+  $('toast').textContent = text;
+  $('toast').className = error ? 'error' : '';
+  $('toast').hidden = false;
+  if (!stay) toastTimer = setTimeout(() => ($('toast').hidden = true), error ? 8500 : 4200);
+}
+function setText(id, text) {
+  $(id).textContent = text;
+}
+function visible(id, on) {
+  $(id).hidden = !on;
+}
+function pressed(id, on) {
+  $(id).setAttribute('aria-pressed', String(on));
+}
+function setDisabled(ids, on) {
+  for (const id of ids) $(id).disabled = !!on;
+}
+function whenFree(action) {
+  if (busy || pending) {
+    toast('Finish the current operation first.');
+    return;
+  }
+  return action();
+}
+async function perform(action, notice) {
+  if (busy || pending) {
+    toast('Please wait for the current operation.');
+    return;
+  }
+  busy = true;
+  try {
+    if (notice) {
+      toast(notice, false, true);
+      await pause();
+    }
+    await action();
+    if (notice && !pending && $('toast').textContent === notice) visible('toast', false);
+  } catch (e) {
+    toast(e.message || 'Unable to finish. Check the selected file.', true);
+  } finally {
+    busy = false;
+  }
+}
+function pick(accept, fn, multiple = false) {
+  const input = $('picker');
+  input.value = '';
+  input.accept = accept;
+  input.multiple = multiple;
+  input.onchange = () => {
+    const files = [...input.files];
+    if (files.length) perform(() => fn(multiple ? files : files[0]), 'Reading local files…');
+  };
+  input.click();
+}
+function replacing(action) {
+  if (!dirty) return action();
+  confirmAction = action;
+  visible('confirm', true);
+  $('cancel').focus();
+}
+function closeConfirm() {
+  visible('confirm', false);
+  confirmAction = null;
+}
+$('cancel').onclick = closeConfirm;
+$('replace').onclick = () => {
+  const f = confirmAction;
+  closeConfirm();
+  f?.();
+};
+document.addEventListener('keydown', (e) => {
+  if (!$('confirm').hidden) {
+    if (e.key === 'Escape') closeConfirm();
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      (document.activeElement === $('cancel') ? $('replace') : $('cancel')).focus();
+    }
+  }
+});
+function fresh(mode) {
+  return {
+    mode,
+    table: null,
+    report: null,
+    fa: null,
+    b: null,
+    fb: null,
+    photo: null,
+    reference: null,
+    photoName: '',
+    refName: '',
+    strength: 100,
+    useDetail: false,
+    full: null,
+    result: null,
+    error: null,
+    heat: null,
+  };
+}
+function learnA(img) {
+  const { table, report } = learn(img);
+  state = fresh('own');
+  Object.assign(state, { fa: img, table, report, b: probe(report.worst_rgb) });
+  view = 'A';
+  pair = 'before';
+  dirty = true;
+}
+function learnB(img) {
+  state.fb = img;
+  Object.assign(state.report, context(img), { detail: fitDetail(img) });
+  state.useDetail = false;
+  view = 'B';
+  dirty = true;
+  invalidate();
+}
+function start(mode) {
+  visible('toast', false);
+  if (mode === 'own') state = fresh(mode);
+  else {
+    learnA(example(a, mode === 'soft'));
+    learnB(example(state.b, mode === 'soft'));
+    state.mode = mode;
+  }
+  view = mode === 'soft' ? 'B' : 'A';
+  pair = 'before';
+  dirty = false;
+  tab = 'detect';
+  $('split').value = 50;
+  refresh();
+}
+function invalidate(all = true) {
+  if (all) state.full = null;
+  state.result = state.heat = state.error = null;
+}
+function activeDetail() {
+  return state.useDetail ? state.report?.detail : null;
+}
+function source() {
+  return state.photo || state.b || a;
+}
+function reference() {
+  return state.photo ? state.reference : state.fb;
+}
+function processed() {
+  if (!state.full) state.full = renderLook(source(), state.table, activeDetail());
+  if (!state.result) state.result = mixImages(source(), state.full, state.strength);
+  return state.result;
+}
+function measurement(heat = false) {
+  if (!reference()) return null;
+  if (!state.error || (heat && !state.heat)) {
+    const { image, ...scores } = comparePixels(reference(), processed(), heat);
+    state.error = scores;
+    state.heat = image;
+  }
+  return state.error;
+}
+function chooseTab(name) {
+  if (name !== 'detect' && !state.table) return;
+  if (name === 'detect' && state.mode === 'cube') return;
+  tab = name;
+  refresh();
+}
+function renderCanvas(left, right, labelA, labelB, caption) {
+  const canvas = $('view'),
+    w = left.width,
+    h = left.height;
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  ctx.putImageData(left, 0, 0);
+  if (right) {
+    const x = Math.floor((w * Number($('split').value)) / 100);
+    if (x < w) ctx.putImageData(right, 0, 0, x, 0, w - x, h);
+    if (x > 0 && x < w) {
+      ctx.fillStyle = 'white';
+      ctx.fillRect(x, 0, Math.max(1, w / 600), h);
+    }
+  }
+  visible('right', right);
+  visible('split', right);
+  setText('left', labelA);
+  setText('right', labelB);
+  setText('size', w + ' × ' + h);
+  setText('caption', caption);
+}
+function draw() {
+  if (tab === 'detect') {
+    if (view === 'A') {
+      renderCanvas(
+        a,
+        state.fa,
+        'Original A',
+        'Filtered A',
+        '4,913 colours build the table. The final 271 test predictions on new colours.',
+      );
+    } else {
+      const left = state.fb
+        ? (state.predB ||= probe(state.report.worst_rgb, state.table))
+        : state.b;
+      renderCanvas(
+        left,
+        state.fb,
+        state.fb ? 'LUT only' : 'Original B',
+        'Filtered B',
+        'Wide patches give reference values. Stripe widths decrease to 2 pixels. The preview is scaled.',
+      );
+    }
+  } else if (tab === 'apply') {
+    if (!reference()) pair = 'before';
+    for (const name of ['before', 'match', 'heat']) pressed(name, pair === name);
+    if (pair === 'heat') {
+      measurement(true);
+      renderCanvas(
+        state.heat,
+        null,
+        'Absolute error',
+        '',
+        'Orange marks larger differences. The scale saturates at 32 levels of mean RGB error.',
+      );
+    } else if (pair === 'match') {
+      renderCanvas(
+        reference(),
+        processed(),
+        'Reference',
+        'Prediction',
+        'Compare your reference against the predicted output. This view uses the current strength and detail settings.',
+      );
+    } else {
+      renderCanvas(
+        source(),
+        processed(),
+        'Original',
+        'Processed',
+        'Drag the divider to inspect the effect. Saving a PNG exports the full processed frame.',
+      );
+    }
+  }
+}
+function updateReport() {
+  const r = state.report,
+    checked = r?.context_peak != null;
+  let title = 'Ready for chart A',
+    note =
+      'Save A, apply the effect in your editor and load the result to measure its colour changes.';
+  if (r && !checked) {
+    title = 'Colour table ready';
+    note = 'Save B and process it with the same effect to check fine detail.';
+  } else if (checked && r.context_peak > 2) {
+    title = 'Fine detail changed';
+    note =
+      'The colour table may miss part of the effect. Check the ungraded pipeline for scaling or unwanted processing.';
+  } else if (checked && r.color_mae > 2) {
+    title = 'Inspect the colours';
+    note =
+      'Check colour management, clipping and strong tone curves. Try another image to gauge the mismatch.';
+  } else if (checked) {
+    title = 'Close on both tests';
+    note =
+      'Verify on a separate photo. A good match here cannot rule out selective or scene-dependent effects.';
+  }
+  setText('verdict', title);
+  setText('advice', note);
+  setText('color', r ? r.color_mae.toFixed(2) : '—');
+  setText('peak', checked ? r.context_peak.toFixed(2) : '—');
+  visible('patch', r);
+  visible('chartDetails', checked);
+  visible('candidate', checked && r.detail.kind !== 'none');
+  if (r) {
+    $('swatch').style.background = 'rgb(' + r.worst_rgb.join(',') + ')';
+    setText('rgb', 'Hardest patch · RGB ' + r.worst_rgb.join(', '));
+  }
+  if (checked) {
+    $('bars').replaceChildren();
+    for (const w of widths.slice(1)) {
+      const el = document.createElement('div');
+      el.className = 'bar';
+      const l = document.createElement('span'),
+        t = document.createElement('span'),
+        i = document.createElement('i'),
+        v = document.createElement('span');
+      l.textContent = w + ' px';
+      t.className = 'track';
+      t.append(i);
+      i.style.width = (r.stripe_mae[w] / 255) * 100 + '%';
+      v.textContent = r.stripe_mae[w].toFixed(2);
+      el.append(l, t, v);
+      $('bars').append(el);
+    }
+    setText('candidate', 'Possible match · ' + detailLabel(r.detail) + '. Try it in Apply.');
+  }
+}
+function updatePreview() {
+  const ref = reference(),
+    d = state.report?.detail;
+  setText('sourceName', state.photoName || (state.b ? 'Stripe chart B' : 'Colour chart A'));
+  setText(
+    'sourceNote',
+    state.photo
+      ? 'Use an aligned target of the same size to measure the fit.'
+      : 'This is a test chart. Open your own photo to validate the look.',
+  );
+  setDisabled(['target'], !state.photo);
+  setDisabled(['match', 'heat'], !ref);
+  $('strength').value = state.strength;
+  setText('amount', state.strength + '%');
+  visible('kernelSwitch', d && d.kind !== 'none');
+  $('detail').checked = state.useDetail;
+  setText('kernelName', 'Try ' + detailLabel(d));
+  const scores = measurement();
+  setText(
+    'diffInfo',
+    ref
+      ? 'Mean error ' + scores.mae.toFixed(3) + ' · Worst pixel ' + scores.peak.toFixed(2)
+      : 'Compare with a reference to measure errors in RGB levels.',
+  );
+  setText(
+    'referenceName',
+    ref
+      ? 'Reference · ' + (state.refName || 'Filtered B (calibration only)')
+      : 'PNG or JPEG · Up to 16 megapixels',
+  );
+}
+function refresh() {
+  const mine = ['own', 'project'].includes(state.mode);
+  for (const t of ['detect', 'apply', 'export']) pressed(t, tab === t);
+  for (const m of ['warm', 'soft', 'own']) pressed(m, m === 'own' ? mine : state.mode === m);
+  setText(
+    'eyebrow',
+    {
+      warm: 'DEMO  /  WARM GRADE',
+      soft: 'DEMO  /  WARM + BLUR',
+      own: 'CUSTOM TEST',
+      project: 'SAVED TEST',
+      cube: 'IMPORTED TABLE',
+    }[state.mode],
+  );
+  setText(
+    'heading',
+    { detect: 'Recover a look', apply: 'Test your look', export: 'Save your work' }[tab],
+  );
+  setDisabled(['apply', 'export', 'try', 'quick', 'saveProject'], !state.table);
+  setDisabled(['detect'], state.mode === 'cube');
+  setDisabled(['viewB', 'getB', 'putB'], !state.b);
+  visible('workflow', mine && tab === 'detect');
+  visible('lab', tab !== 'export');
+  visible('files', tab === 'export');
+  for (const id of ['chartTabs', 'findings']) visible(id, tab === 'detect');
+  for (const id of ['photoTabs', 'adjust']) visible(id, tab === 'apply');
+  pressed('viewA', view === 'A');
+  pressed('viewB', view === 'B');
+  if (tab === 'detect') {
+    setText(
+      'status',
+      state.mode === 'project' ? 'RESTORED SCORES · ORIGINAL CHARTS ONLY' : 'ANALYSIS',
+    );
+    updateReport();
+  } else if (tab === 'apply') updatePreview();
+  else {
+    const n = sizeOf(state.table);
+    setText(
+      'summary',
+      n +
+        ' × ' +
+        n +
+        ' × ' +
+        n +
+        ' table · ' +
+        state.strength +
+        '% strength · ' +
+        detailLabel(activeDetail()) +
+        '. Photos stay local.',
+    );
+  }
+  draw();
+}
+function project() {
+  return {
+    format: 'filter-detective/2',
+    cube: cubeText(state.table),
+    report: state.report,
+    strength: state.strength,
+    useDetail: state.useDetail,
+  };
+}
+async function reopen(file) {
+  if (file.size > 24 * 1024 * 1024) throw Error('Choose a project or table under 24 MiB.');
+  const text = await file.text();
+  const record = file.name.toLowerCase().endsWith('.cube')
+    ? { table: parseCube(text) }
+    : validateProject(JSON.parse(text));
+  state = Object.assign(fresh(record.report ? 'project' : 'cube'), record);
+  if (record.report) state.b = probe(record.report.worst_rgb);
+  dirty = false;
+  pair = 'before';
+  view = 'A';
+  chooseTab('apply');
+  toast('Opened ' + file.name + '. Load a photo to test it.');
+}
+async function batch(files) {
+  if (files.length > 20) throw Error('Choose at most 20 photos.');
+  const items = [];
+  let total = 0;
+  for (const [index, file] of files.entries()) {
+    toast('Processing ' + (index + 1) + ' of ' + files.length + ' · ' + file.name, false, true);
+    await pause();
+    const img = await readImage(file);
+    const png = await toPNG(
+      mixImages(img, renderLook(img, state.table, activeDetail()), state.strength),
+    );
+    total += png.size;
+    if (total > 100 * 1024 * 1024 - 4096)
+      throw Error('Batch is over 100 MiB. Choose fewer photos.');
+    const base = file.name
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .slice(0, 52);
+    const name = String(index + 1).padStart(2, '0') + '-' + (base || 'image') + '.png';
+    items.push({ name, data: new Uint8Array(await png.arrayBuffer()) });
+  }
+  visible('toast', false);
+  await save(zipFiles(items), 'processed.zip');
+}
+function on(ids, fn) {
+  for (const id of ids.split(' ')) $(id).onclick = () => whenFree(fn);
+}
+for (const t of ['detect', 'apply', 'export']) on(t, () => chooseTab(t));
+for (const m of ['warm', 'soft', 'own'])
+  on(m, () => {
+    if (state.mode !== m) replacing(() => start(m));
+  });
+on('new', () => replacing(() => start('own')));
+on('open', () => replacing(() => pick('.cube,.json', reopen)));
+on('try', () => chooseTab('apply'));
+on('more', () => chooseTab('export'));
+for (const v of ['A', 'B']) {
+  on('view' + v, () => {
+    view = v;
+    refresh();
+  });
+  on('get' + v, () =>
+    perform(async () =>
+      save(await toPNG(v === 'A' ? a : state.b), v === 'A' ? 'chart-A.png' : 'probe-B.png'),
+    ),
+  );
+  on('put' + v, () => {
+    const load = () =>
+      pick('image/png', async (file) => {
+        const img = await readImage(file, true);
+        if (v === 'A') learnA(img);
+        else learnB(img);
+        refresh();
+        toast(
+          'Loaded ' +
+            file.name +
+            (v === 'A' ? '. Save the new B next.' : '. Review the scores below.'),
+        );
+      });
+    if (v === 'A' && dirty) replacing(load);
+    else load();
+  });
+}
+on('photo', () =>
+  pick('image/png,image/jpeg', async (file) => {
+    const img = await readImage(file);
+    Object.assign(state, { photo: img, photoName: file.name, reference: null, refName: '' });
+    pair = 'before';
+    invalidate();
+    refresh();
+  }),
+);
+on('target', () =>
+  pick('image/png,image/jpeg', async (file) => {
+    const img = await readImage(file);
+    if (img.width !== source().width || img.height !== source().height)
+      throw Error('Your reference dimensions must match the original.');
+    state.reference = img;
+    state.refName = file.name;
+    pair = 'match';
+    invalidate(false);
+    refresh();
+  }),
+);
+for (const mode of ['before', 'match', 'heat'])
+  on(mode, () => {
+    pair = mode;
+    draw();
+  });
+$('split').oninput = draw;
+let frameId = 0;
+$('strength').oninput = () => {
+  if (busy || pending) {
+    $('strength').value = state.strength;
+    return;
+  }
+  state.strength = Number($('strength').value);
+  setText('amount', state.strength + '%');
+  invalidate(false);
+  dirty = true;
+  cancelAnimationFrame(frameId);
+  frameId = requestAnimationFrame(refresh);
+};
+$('detail').onchange = () => {
+  if (busy || pending) {
+    $('detail').checked = state.useDetail;
+    return;
+  }
+  state.useDetail = $('detail').checked;
+  dirty = true;
+  invalidate();
+  refresh();
+};
+on('quick outCube', () =>
+  perform(() => save(asText(cubeText(state.table, state.strength)), 'look.cube')),
+);
+on('saveProject outProject', () =>
+  perform(async () => {
+    await save(asJSON(project()), 'look.fd.json');
+    if (!pending) dirty = false;
+  }),
+);
+on('outReport', () =>
+  perform(() =>
+    save(
+      asJSON({
+        version: '2.0.0',
+        grid: sizeOf(state.table),
+        analysis: state.report,
+        strength: state.strength,
+        detailEnabled: state.useDetail,
+        reference: reference()
+          ? { type: state.photo ? 'photo' : 'test chart', ...measurement() }
+          : null,
+      }),
+      'report.json',
+    ),
+  ),
+);
+on('outPy', () =>
+  perform(async () =>
+    save(asText(await pythonFilter(state.table, activeDetail(), state.strength)), 'filter.py'),
+  ),
+);
+on('png outPng', () =>
+  perform(async () => save(await toPNG(processed()), 'processed.png'), 'Rendering full image…'),
+);
+on('batch outBatch', () => pick('image/png,image/jpeg', batch, true));
+setText('host', macBridge ? 'Mac' : winBridge ? 'Windows' : 'Browser');
+start('warm');
+
+    </script>
+  </body>
+</html>
